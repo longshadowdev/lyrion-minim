@@ -64,6 +64,10 @@
           "alsa-lib"
         ]
       }
+    },
+    "macOS": {
+      "signingIdentity": "-",
+      "minimumSystemVersion": "10.15"
     }
   }
 }

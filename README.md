@@ -28,8 +28,22 @@ are migrated automatically.
 - Windows 10/11
 - Linux (x86_64; the tray needs an AppIndicator/StatusNotifier host)
 
-Releases are not code-signed yet. On macOS, un-quarantine the app before first run:
-`xattr -dr com.apple.quarantine "/Applications/Lyrion Minim.app"`.
+### macOS first launch
+
+The macOS app is *ad-hoc* signed but not notarized: there's no paid Apple Developer
+account. macOS will refuse to open it the first time with "Apple could not verify…".
+To allow it once:
+
+- **macOS 15 and later:** try to open the app, then go to **System Settings → Privacy &
+  Security**, scroll down and click **Open Anyway**.
+- **macOS 14 and earlier:** right-click the app in Finder and choose **Open**.
+- **Or, any version:** `xattr -dr com.apple.quarantine "/Applications/Lyrion Minim.app"`
+
+macOS will also ask for **Local Network** access, which is needed to find and talk to
+your server. Because ad-hoc signatures change with every build, macOS may ask for these
+permissions again after an update.
+
+Windows builds are unsigned too, so SmartScreen may warn: choose *More info → Run anyway*.
 
 ## Development
 
