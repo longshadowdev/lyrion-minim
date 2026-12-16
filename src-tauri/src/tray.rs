@@ -1,0 +1,256 @@
+//! The tray icon and its native menu, which is the app's settings UI.
+//!
+//! The menu is rebuilt from state after every change rather than mutated in
+//! place: it's small, and this keeps the menu a pure function of state.
+
+use crate::{state, AppState};
+use tauri::menu::{
+    AboutMetadata, CheckMenuItem, IsMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem,
+    Submenu,
+};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri::{AppHandle, Runtime};
+use tauri_plugin_autostart::ManagerExt;
+
+const TRAY: &str = "main";
+
+pub fn create<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
+    let mut builder = TrayIconBuilder::with_id(TRAY)
+        .tooltip("Lyrion Minim")
+        .menu(&build_menu(app)?)
+        // Left click opens the player; right click opens the menu.
+        .show_menu_on_left_click(false)
+        .on_menu_event(on_menu_event)
+        .on_tray_icon_event(|tray, event| {
+            tauri_plugin_positioner::on_tray_event(tray.app_handle(), &event);
+            if let TrayIconEvent::Click {
+                button: MouseButton::Left,
+                button_state: MouseButtonState::Up,
+                ..
+            } = event
+            {
+                crate::toggle_main(tray.app_handle());
+            }
+        });
+    if let Some(icon) = app.default_window_icon() {
+        builder = builder.icon(icon.clone());
+    }
+    builder.build(app)?;
+    Ok(())
+}
+
+/// Rebuild the menu to reflect current state.
+pub fn refresh<R: Runtime>(app: &AppHandle<R>) {
+    let Some(tray) = app.tray_by_id(TRAY) else {
+        return;
+    };
+    match build_menu(app) {
+        Ok(menu) => {
+            if let Err(err) = tray.set_menu(Some(menu)) {
+                log::error!("couldn't update tray menu: {err}");
+            }
+        }
+        Err(err) => log::error!("couldn't build tray menu: {err}"),
+    }
+}
+
+fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
+    let st: &AppState = state(app);
+    let config = st.config();
+    let running = st.player().is_running();
+    let login = app.autolaunch().is_enabled().unwrap_or(false);
+
+    let show = MenuItem::with_id(
+        app,
+        "show",
+        "Show Player",
+        config.server.is_some(),
+        None::<&str>,
+    )?;
+    let player =
+        CheckMenuItem::with_id(app, "player", "Player Running", true, running, None::<&str>)?;
+    let server = server_submenu(app, st)?;
+    let start_player = CheckMenuItem::with_id(
+        app,
+        "start-player",
+        "Start Player on Launch",
+        true,
+        config.start_player,
+        None::<&str>,
+    )?;
+    let login = CheckMenuItem::with_id(app, "login", "Launch at Login", true, login, None::<&str>)?;
+    let about = PredefinedMenuItem::about(
+        app,
+        Some("About Lyrion Minim"),
+        Some(AboutMetadata {
+            name: Some("Lyrion Minim".into()),
+            version: Some(app.package_info().version.to_string()),
+            comments: Some("A minimal menu bar client for Lyrion Music Server.".into()),
+            license: Some("GPL-3.0-or-later".into()),
+            website: Some("https://github.com/longshadowdev/lyrion-minim".into()),
+            website_label: Some("GitHub".into()),
+            ..Default::default()
+        }),
+    )?;
+    let quit = MenuItem::with_id(app, "quit", "Quit Lyrion Minim", true, None::<&str>)?;
+
+    Menu::with_items(
+        app,
+        &[
+            &show,
+            &PredefinedMenuItem::separator(app)?,
+            &player,
+            &server,
+            &PredefinedMenuItem::separator(app)?,
+            &start_player,
+            &login,
+            &PredefinedMenuItem::separator(app)?,
+            &about,
+            &quit,
+        ],
+    )
+}
+
+fn server_submenu<R: Runtime>(app: &AppHandle<R>, st: &AppState) -> tauri::Result<Submenu<R>> {
+    let config = st.config();
+    let discovered = st.discovered();
+    let selected = config.server.as_ref();
+
+    let mut items: Vec<Box<dyn IsMenuItem<R>>> = vec![
+        Box::new(CheckMenuItem::with_id(
+            app,
+            "autodetect",
+            "Auto-detect",
+            true,
+            config.autodetect,
+            None::<&str>,
+        )?),
+        Box::new(PredefinedMenuItem::separator(app)?),
+    ];
+
+    for (i, d) in discovered.iter().enumerate() {
+        let label = format!("{} ({})", d.name, d.server.host);
+        let checked = selected == Some(&d.server);
+        items.push(Box::new(CheckMenuItem::with_id(
+            app,
+            format!("server-{i}"),
+            label,
+            true,
+            checked,
+            None::<&str>,
+        )?));
+    }
+    // A manually entered server that discovery didn't find still gets shown.
+    if let Some(s) = selected.filter(|s| !discovered.iter().any(|d| &d.server == *s)) {
+        items.push(Box::new(CheckMenuItem::with_id(
+            app,
+            "server-current",
+            format!("{}:{}", s.host, s.port),
+            false,
+            true,
+            None::<&str>,
+        )?));
+    }
+    if st.is_scanning() {
+        items.push(Box::new(MenuItem::with_id(
+            app,
+            "scanning",
+            "Searching…",
+            false,
+            None::<&str>,
+        )?));
+    } else if discovered.is_empty() && selected.is_none() {
+        items.push(Box::new(MenuItem::with_id(
+            app,
+            "none",
+            "No servers found",
+            false,
+            None::<&str>,
+        )?));
+    }
+
+    items.push(Box::new(PredefinedMenuItem::separator(app)?));
+    items.push(Box::new(MenuItem::with_id(
+        app,
+        "rescan",
+        "Search Again",
+        !st.is_scanning(),
+        None::<&str>,
+    )?));
+    items.push(Box::new(MenuItem::with_id(
+        app,
+        "other",
+        "Other Server…",
+        true,
+        None::<&str>,
+    )?));
+
+    let refs: Vec<&dyn IsMenuItem<R>> = items.iter().map(|b| b.as_ref()).collect();
+    let title = match selected {
+        Some(s) => format!("Server: {}", server_label(&discovered, s)),
+        None => "Server".to_string(),
+    };
+    Submenu::with_id_and_items(app, "server", title, true, &refs)
+}
+
+fn server_label(discovered: &[crate::discovery::Discovered], s: &crate::config::Server) -> String {
+    discovered
+        .iter()
+        .find(|d| &d.server == s)
+        .map(|d| d.name.clone())
+        .unwrap_or_else(|| s.host.clone())
+}
+
+fn on_menu_event<R: Runtime>(app: &AppHandle<R>, event: MenuEvent) {
+    let st = state(app);
+    let id = event.id().as_ref();
+    match id {
+        "show" => crate::show_main(app),
+        "player" => {
+            if st.player().is_running() {
+                crate::stop_player(app);
+            } else {
+                crate::start_player(app);
+            }
+        }
+        "autodetect" => {
+            let config = st.update_config(|c| c.autodetect = !c.autodetect);
+            if config.autodetect {
+                crate::rescan(app);
+            }
+        }
+        "rescan" => crate::rescan(app),
+        "other" => crate::open_server_window(app),
+        "start-player" => {
+            st.update_config(|c| c.start_player = !c.start_player);
+        }
+        "login" => {
+            let autolaunch = app.autolaunch();
+            let result = if autolaunch.is_enabled().unwrap_or(false) {
+                autolaunch.disable()
+            } else {
+                autolaunch.enable()
+            };
+            if let Err(err) = result {
+                log::error!("couldn't change launch at login: {err}");
+            }
+        }
+        "quit" => {
+            st.player().stop();
+            app.exit(0);
+            return;
+        }
+        _ => {
+            if let Some(i) = id
+                .strip_prefix("server-")
+                .and_then(|i| i.parse::<usize>().ok())
+            {
+                if let Some(d) = st.discovered().get(i) {
+                    crate::select_server(app, d.server.clone());
+                }
+            }
+        }
+    }
+    // Check items toggle themselves natively; rebuild so they match real state.
+    refresh(app);
+}

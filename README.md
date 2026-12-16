@@ -1,30 +1,97 @@
 # Lyrion Minim
-Menubay client for Lyrion Music Server.
 
-Wraps Squeezelite and provides a small window to the Material UI web interface for LMS.
+A minimal menu bar / system tray client for [Lyrion Music Server](https://lyrion.org) (LMS).
+
+It runs a bundled [Squeezelite](https://github.com/ralph-irving/squeezelite) player
+and shows the [Material skin](https://github.com/CDrummond/lms-material)'s
+now-playing screen in a small popover window under the tray icon.
+
+## Using it
+
+- **Left-click** the tray icon to show or hide the player.
+- **Right-click** (or use *Show Player* on Linux, where tray clicks aren't reported) for the menu:
+  - **Player Running**: start or stop the built-in Squeezelite player.
+  - **Server**: servers found on your network, *Auto-detect*, *Search Again*, and
+    *Other Server…* to enter an address by hand (for example over a VPN).
+  - **Start Player on Launch** and **Launch at Login**.
+- **Renaming the player**: do it in LMS or Material like any other player. Minim keeps
+  the name across restarts.
+
+Settings live in the OS config directory, for example
+`~/Library/Application Support/com.lyrion-minim.app/` on macOS. Logs are in the OS log
+directory, for example `~/Library/Logs/com.lyrion-minim.app/`. Settings from 0.2.x
+are migrated automatically.
 
 ## Target platforms
 
-- MacOS
-  - Apple Silicon
-  - Intel
-- Windows
-  - Windows 11
-- Linux
-  - Who knows?
+- macOS (Apple Silicon and Intel, universal binary)
+- Windows 10/11
+- Linux (x86_64; the tray needs an AppIndicator/StatusNotifier host)
+
+Releases are not code-signed yet. On macOS, un-quarantine the app before first run:
+`xattr -dr com.apple.quarantine "/Applications/Lyrion Minim.app"`.
 
 ## Development
-Uses Tauri (Rust) and Vue (Typescript).
-Ships with a pre-built Squeezelite binary for target platforms.
 
-## Installation
-This code is currently in development and releases are not signed. You will need to un-quarantine them before running.
+Built with [Tauri 2](https://tauri.app). All logic is in Rust (`src-tauri/src/`).
+The UI is two static pages in `ui/` (the player shell and the *Other Server…* dialog).
+There is no frontend build step and no Node dependency.
 
-### Acknowledgements
+| File | Purpose |
+|---|---|
+| `lib.rs` | App setup, window behaviour, commands |
+| `tray.rs` | Tray icon and menu (the settings UI) |
+| `player.rs` | Squeezelite process supervision |
+| `discovery.rs` | UDP server discovery |
+| `server.rs` | Server/Material reachability check |
+| `config.rs` | Settings file and migration from 0.2.x |
+
+### Prerequisites
+
+- Rust (via [rustup](https://rustup.rs))
+- The Tauri CLI: `cargo install tauri-cli --version '^2' --locked`
+- Platform tools ([details](https://tauri.app/start/prerequisites/)):
+  - macOS: Xcode Command Line Tools (`xcode-select --install`). Full Xcode is not needed.
+  - Windows: Visual Studio Build Tools with "Desktop development with C++".
+  - Debian/Ubuntu: `sudo apt install libwebkit2gtk-4.1-dev build-essential libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev`
+
+### Commands
+
+```sh
+cd src-tauri
+cargo tauri dev        # run in development
+cargo test             # unit tests
+cargo clippy --all-targets -- -D warnings
+cargo tauri build      # release bundles in src-tauri/target/release/bundle/
+```
+
+### Squeezelite binaries
+
+Prebuilt binaries are in `src-tauri/binaries/`, named
+`lyrion-minim-squeezelite-<target-triple>` as Tauri requires. The `lyrion-minim-`
+prefix keeps the Linux packages from clashing with a distro `squeezelite` package.
+To rebuild the macOS universal binary:
+
+```sh
+lipo -create -output lyrion-minim-squeezelite-universal-apple-darwin \
+  lyrion-minim-squeezelite-x86_64-apple-darwin lyrion-minim-squeezelite-aarch64-apple-darwin
+```
+
+### Releasing
+
+Bump `version` in `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, then push to
+the `release` branch. CI builds all platforms into a draft GitHub release. Every pull
+request also produces unsigned test builds under the workflow run's *Artifacts*.
+
+## License
+
+GPL-3.0-or-later. See [LICENSE](LICENSE).
+
+## Acknowledgements
 
 - [Lyrion Music Server](https://github.com/LMS-Community)
 - [LMS Material skin](https://github.com/CDrummond/lms-material)
-- [Squeezelite](https://github.com/ralph-irving/squeezelite) for the binaries
-- [mprisqueeze](https://github.com/jecaro/mprisqueeze/blob/main/src/discover.rs) for the discover.rs file
-- [Tauri](https://tauri.app/)
+- [Squeezelite](https://github.com/ralph-irving/squeezelite) (GPLv3), bundled as a separate program
+- [mprisqueeze](https://github.com/jecaro/mprisqueeze), whose discovery code inspired the original version
+- [Tauri](https://tauri.app)
 - [LMS Forums](https://forums.lyrion.org/forum/)

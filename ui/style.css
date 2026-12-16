@@ -1,0 +1,79 @@
+/* Follow the OS: system font, light/dark mode and accent colour. */
+:root {
+  color-scheme: light dark;
+  font: menu;
+  font-family: system-ui, -apple-system, "Segoe UI", Ubuntu, sans-serif;
+  font-size: 13px;
+  accent-color: AccentColor;
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+}
+
+/* Player: borderless, rounded, slightly translucent popover. */
+body.player {
+  overflow: hidden;
+  border-radius: 10px;
+  opacity: 0.97;
+  background: Canvas;
+}
+body.player iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+.empty {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  padding: 0 2em;
+  color: GrayText;
+}
+.empty p { margin: 0.3em 0; }
+.empty strong { color: CanvasText; font-size: 1.15em; }
+[hidden] { display: none !important; }
+
+/* Server dialog */
+body.dialog {
+  background: Canvas;
+  color: CanvasText;
+  user-select: none;
+  -webkit-user-select: none;
+}
+form {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.intro { margin: 0; }
+.row { display: flex; gap: 10px; }
+.grow { flex: 1; }
+label { display: flex; flex-direction: column; gap: 4px; }
+input {
+  font: inherit;
+  padding: 4px 6px;
+  min-width: 0;
+}
+input[type="number"] { width: 6em; }
+.error {
+  margin: 0;
+  min-height: 1.3em;
+  color: #d70015;
+}
+@media (prefers-color-scheme: dark) {
+  .error { color: #ff6961; }
+}
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+button { font: inherit; padding: 4px 14px; }
+button.default { background: AccentColor; color: AccentColorText; border: 1px solid AccentColor; border-radius: 5px; }
+button.default:disabled { opacity: 0.6; }

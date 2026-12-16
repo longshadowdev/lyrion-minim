@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Local UI pages only. The LMS iframe is a remote origin and gets no IPC access.",
+  "windows": ["main", "server"],
+  "permissions": ["core:event:default", "core:window:allow-close"]
+}
