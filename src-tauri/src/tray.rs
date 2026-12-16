@@ -3,7 +3,8 @@
 //! The menu is rebuilt from state after every change rather than mutated in
 //! place: it's small, and this keeps the menu a pure function of state.
 
-use crate::{state, AppState};
+use crate::config::{SizePreset, WindowPrefs, DEFAULT_OPACITY};
+use crate::{state, window, AppState};
 use tauri::menu::{
     AboutMetadata, CheckMenuItem, IsMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem,
     Submenu,
@@ -70,6 +71,7 @@ fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     let player =
         CheckMenuItem::with_id(app, "player", "Player Running", true, running, None::<&str>)?;
     let server = server_submenu(app, st)?;
+    let window = window_submenu(app, &config.window)?;
     let start_player = CheckMenuItem::with_id(
         app,
         "start-player",
@@ -101,6 +103,7 @@ fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
             &PredefinedMenuItem::separator(app)?,
             &player,
             &server,
+            &window,
             &PredefinedMenuItem::separator(app)?,
             &start_player,
             &login,
@@ -193,6 +196,92 @@ fn server_submenu<R: Runtime>(app: &AppHandle<R>, st: &AppState) -> tauri::Resul
     Submenu::with_id_and_items(app, "server", title, true, &refs)
 }
 
+const OPACITY_STEPS: [u8; 7] = [100, DEFAULT_OPACITY, 90, 80, 70, 60, 50];
+
+fn window_submenu<R: Runtime>(
+    app: &AppHandle<R>,
+    prefs: &WindowPrefs,
+) -> tauri::Result<Submenu<R>> {
+    let check = |id: &str, text: &str, checked: bool| {
+        CheckMenuItem::with_id(app, id, text, true, checked, None::<&str>)
+    };
+    let preset = |p: SizePreset, name: &str| {
+        let (w, h) = p.size().unwrap_or_default();
+        check(
+            &format!("size-{name}"),
+            &format!("{} ({w}×{h})", capitalise(name)),
+            prefs.preset == p,
+        )
+    };
+    let portrait = preset(SizePreset::Portrait, "portrait")?;
+    let landscape = preset(SizePreset::Landscape, "landscape")?;
+    let custom = (prefs.preset == SizePreset::Custom)
+        .then(|| {
+            let (w, h) = prefs.size();
+            CheckMenuItem::with_id(
+                app,
+                "size-custom",
+                format!("Custom ({w}×{h})"),
+                false,
+                true,
+                None::<&str>,
+            )
+        })
+        .transpose()?;
+
+    let opacity_items = OPACITY_STEPS
+        .iter()
+        .map(|&o| {
+            let label = if o == DEFAULT_OPACITY {
+                format!("{o}% (Default)")
+            } else {
+                format!("{o}%")
+            };
+            check(&format!("opacity-{o}"), &label, prefs.opacity() == o)
+        })
+        .collect::<tauri::Result<Vec<_>>>()?;
+    let opacity_refs: Vec<&dyn IsMenuItem<R>> = opacity_items
+        .iter()
+        .map(|i| i as &dyn IsMenuItem<R>)
+        .collect();
+    let opacity = Submenu::with_id_and_items(
+        app,
+        "opacity",
+        format!("Opacity: {}%", prefs.opacity()),
+        true,
+        &opacity_refs,
+    )?;
+
+    let resizable = check("resizable", "Resizable", prefs.resizable)?;
+    let floating = check("floating", "Floating Window", prefs.floating)?;
+    let reset = MenuItem::with_id(app, "reset-window", "Reset Window", true, None::<&str>)?;
+    let sep1 = PredefinedMenuItem::separator(app)?;
+    let sep2 = PredefinedMenuItem::separator(app)?;
+    let sep3 = PredefinedMenuItem::separator(app)?;
+
+    let mut items: Vec<&dyn IsMenuItem<R>> = vec![&portrait, &landscape];
+    if let Some(custom) = &custom {
+        items.push(custom);
+    }
+    items.extend([
+        &sep1 as &dyn IsMenuItem<R>,
+        &resizable,
+        &floating,
+        &sep2,
+        &opacity,
+        &sep3,
+        &reset,
+    ]);
+    Submenu::with_id_and_items(app, "window", "Window", true, &items)
+}
+
+fn capitalise(s: &str) -> String {
+    let mut c = s.chars();
+    c.next()
+        .map(|f| f.to_uppercase().chain(c).collect())
+        .unwrap_or_default()
+}
+
 fn server_label(discovered: &[crate::discovery::Discovered], s: &crate::config::Server) -> String {
     discovered
         .iter()
@@ -221,6 +310,24 @@ fn on_menu_event<R: Runtime>(app: &AppHandle<R>, event: MenuEvent) {
         }
         "rescan" => crate::rescan(app),
         "other" => crate::open_server_window(app),
+        "size-portrait" | "size-landscape" => {
+            let preset = if id == "size-portrait" {
+                SizePreset::Portrait
+            } else {
+                SizePreset::Landscape
+            };
+            st.update_config(|c| c.window.preset = preset);
+            window::apply(app);
+        }
+        "resizable" => {
+            st.update_config(|c| c.window.resizable = !c.window.resizable);
+            window::apply(app);
+        }
+        "floating" => window::set_floating(app, !st.config().window.floating),
+        "reset-window" => {
+            st.update_config(|c| c.window = WindowPrefs::default());
+            window::apply(app);
+        }
         "start-player" => {
             st.update_config(|c| c.start_player = !c.start_player);
         }
@@ -241,7 +348,13 @@ fn on_menu_event<R: Runtime>(app: &AppHandle<R>, event: MenuEvent) {
             return;
         }
         _ => {
-            if let Some(i) = id
+            if let Some(o) = id
+                .strip_prefix("opacity-")
+                .and_then(|o| o.parse::<u8>().ok())
+            {
+                st.update_config(|c| c.window.opacity = o);
+                window::apply(app);
+            } else if let Some(i) = id
                 .strip_prefix("server-")
                 .and_then(|i| i.parse::<usize>().ok())
             {

@@ -14,6 +14,12 @@ now-playing screen in a small popover window under the tray icon.
   - **Server**: servers found on your network, *Auto-detect*, *Search Again*, and
     *Other Server…* to enter an address by hand (for example over a VPN).
   - **Start Player on Launch** and **Launch at Login**.
+  - **Window**:
+    - *Portrait* (440×700, default) or *Landscape* (940×580) size.
+    - *Resizable*: drag the edges or the corner grip. The size is remembered as *Custom*.
+    - *Floating Window*: the player stays open when you click elsewhere. Drag it by the
+      bar along its top edge, and it reopens where you left it.
+    - *Opacity*, and *Reset Window* to go back to the defaults.
 - **Renaming the player**: do it in LMS or Material like any other player. Minim keeps
   the name across restarts.
 

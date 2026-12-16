@@ -3,6 +3,7 @@ mod discovery;
 mod player;
 mod server;
 mod tray;
+mod window;
 
 use config::{Config, Server};
 use discovery::Discovered;
@@ -11,18 +12,14 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
-use tauri::{
-    AppHandle, Emitter, Manager, RunEvent, Runtime, WebviewUrl, WebviewWindow,
-    WebviewWindowBuilder, WindowEvent,
-};
-use tauri_plugin_positioner::{Position, WindowExt};
+use tauri::{AppHandle, Emitter, Manager, RunEvent, Runtime, WebviewUrl, WebviewWindowBuilder};
+use window::MAIN;
 
-const MAIN: &str = "main";
+pub use window::show as show_main;
+pub use window::toggle as toggle_main;
+
 const SERVER_WINDOW: &str = "server";
 const DISCOVERY_WINDOW: Duration = Duration::from_millis(1500);
-/// A tray click that lands within this long after the window hid on blur is
-/// the same click that caused the blur, so it must not re-open the window.
-const BLUR_DEBOUNCE: Duration = Duration::from_millis(300);
 
 pub struct AppState {
     config_dir: PathBuf,
@@ -52,12 +49,23 @@ impl AppState {
 
     /// Apply `f` to the config and persist it. Returns the updated config.
     pub fn update_config(&self, f: impl FnOnce(&mut Config)) -> Config {
+        let config = self.update_config_quiet(f);
+        self.save_config();
+        config
+    }
+
+    /// Apply `f` to the in-memory config only, for high-frequency updates
+    /// (window moves/resizes). Persisted later by `save_config`.
+    pub fn update_config_quiet(&self, f: impl FnOnce(&mut Config)) -> Config {
         let mut config = lock(&self.config);
         f(&mut config);
-        if let Err(err) = config.save(&self.config_dir) {
+        config.clone()
+    }
+
+    pub fn save_config(&self) {
+        if let Err(err) = lock(&self.config).save(&self.config_dir) {
             log::error!("couldn't save config: {err}");
         }
-        config.clone()
     }
 }
 
@@ -149,41 +157,6 @@ pub fn player_url(config: &Config) -> Option<String> {
 
 // ---------------------------------------------------------------------------
 // Windows
-
-fn main_window<R: Runtime>(app: &AppHandle<R>) -> Option<WebviewWindow<R>> {
-    app.get_webview_window(MAIN)
-}
-
-pub fn show_main<R: Runtime>(app: &AppHandle<R>) {
-    let Some(window) = main_window(app) else {
-        return;
-    };
-    // Linux trays don't report click positions, so there may be no tray rect.
-    if window
-        .move_window_constrained(Position::TrayCenter)
-        .is_err()
-    {
-        let _ = window.move_window(Position::TopRight);
-    }
-    let _ = window.show();
-    let _ = window.set_focus();
-}
-
-pub fn toggle_main<R: Runtime>(app: &AppHandle<R>) {
-    let Some(window) = main_window(app) else {
-        return;
-    };
-    if window.is_visible().unwrap_or(false) {
-        let _ = window.hide();
-        return;
-    }
-    let recently_hidden = lock(&state(app).blur_hidden_at)
-        .take()
-        .is_some_and(|t| t.elapsed() < BLUR_DEBOUNCE);
-    if !recently_hidden {
-        show_main(app);
-    }
-}
 
 pub fn open_server_window<R: Runtime>(app: &AppHandle<R>) {
     if let Some(window) = app.get_webview_window(SERVER_WINDOW) {
@@ -312,6 +285,7 @@ pub fn run() {
             #[cfg(unix)]
             exit_on_signal(handle.clone());
             tray::create(handle)?;
+            window::apply(handle);
             if config.start_player {
                 start_player(handle);
             }
@@ -323,27 +297,15 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(|window, event| {
-            if window.label() != MAIN {
-                return;
-            }
-            match event {
-                WindowEvent::Focused(false) => {
-                    if window.is_visible().unwrap_or(false) {
-                        let _ = window.hide();
-                        *lock(&state(window.app_handle()).blur_hidden_at) = Some(Instant::now());
-                    }
-                }
-                WindowEvent::CloseRequested { api, .. } => {
-                    api.prevent_close();
-                    let _ = window.hide();
-                }
-                _ => {}
+            if window.label() == MAIN {
+                window::on_event(window, event);
             }
         })
         .invoke_handler(tauri::generate_handler![
             get_player_url,
             get_server,
-            connect_server
+            connect_server,
+            window::get_appearance
         ])
         .build(tauri::generate_context!())
         .expect("error while building Lyrion Minim");
@@ -351,6 +313,7 @@ pub fn run() {
     app.run(|app, event| {
         if let RunEvent::Exit = event {
             state(app).player.stop();
+            state(app).save_config();
         }
     });
 }

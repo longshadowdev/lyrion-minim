@@ -7,10 +7,17 @@
     <script src="player.js" defer></script>
   </head>
   <body class="player">
-    <iframe id="player" title="Lyrion Music Server" hidden></iframe>
-    <div id="empty" class="empty" hidden>
-      <p><strong>No server selected</strong></p>
-      <p>Choose one from the Lyrion Minim menu, under <em>Server</em>.</p>
+    <div id="shell">
+      <!-- Shown when floating: Material's own toolbar is inside the iframe, so it can't drag the window. -->
+      <div id="drag" data-tauri-drag-region hidden><span class="pill"></span></div>
+      <div id="content">
+        <iframe id="player" title="Lyrion Music Server" hidden></iframe>
+        <div id="empty" class="empty" hidden>
+          <p><strong>No server selected</strong></p>
+          <p>Choose one from the Lyrion Minim menu, under <em>Server</em>.</p>
+        </div>
+      </div>
+      <div id="grip" title="Resize" hidden></div>
     </div>
   </body>
 </html>

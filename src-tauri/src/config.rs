@@ -26,7 +26,7 @@ impl Server {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Config {
     pub version: u32,
@@ -38,6 +38,86 @@ pub struct Config {
     pub start_player: bool,
     /// Fixed MAC address so LMS sees the same player across restarts and renames.
     pub mac: String,
+    /// Player window size, behaviour and appearance.
+    pub window: WindowPrefs,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SizePreset {
+    Portrait,
+    Landscape,
+    /// Whatever the user last resized to (see `WindowPrefs::custom_size`).
+    Custom,
+}
+
+impl SizePreset {
+    /// Logical size in points/DIPs. `Custom` has no fixed size.
+    pub fn size(self) -> Option<(f64, f64)> {
+        match self {
+            SizePreset::Portrait => Some((440.0, 700.0)),
+            SizePreset::Landscape => Some((940.0, 580.0)),
+            SizePreset::Custom => None,
+        }
+    }
+}
+
+pub const DEFAULT_OPACITY: u8 = 97;
+pub const MIN_OPACITY: u8 = 30;
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct WindowPrefs {
+    pub preset: SizePreset,
+    pub custom_size: Option<(f64, f64)>,
+    pub resizable: bool,
+    /// Detached from the tray: stays open on blur, can be dragged, and
+    /// reopens where it was left.
+    pub floating: bool,
+    /// Logical top-left position, remembered while floating.
+    pub position: Option<(f64, f64)>,
+    /// Percent, MIN_OPACITY..=100.
+    pub opacity: u8,
+}
+
+impl Default for WindowPrefs {
+    fn default() -> Self {
+        Self {
+            preset: SizePreset::Portrait,
+            custom_size: None,
+            resizable: false,
+            floating: false,
+            position: None,
+            opacity: DEFAULT_OPACITY,
+        }
+    }
+}
+
+impl WindowPrefs {
+    /// The logical size the window should have.
+    pub fn size(&self) -> (f64, f64) {
+        self.preset
+            .size()
+            .or(self.custom_size)
+            .unwrap_or_else(|| SizePreset::Portrait.size().unwrap_or_default())
+    }
+
+    pub fn opacity(&self) -> u8 {
+        self.opacity.clamp(MIN_OPACITY, 100)
+    }
+
+    /// Record a size the window was resized to. A size that matches the
+    /// current preset (e.g. our own `set_size`) is not a user resize.
+    /// Returns true if the prefs changed.
+    pub fn record_resize(&mut self, width: f64, height: f64) -> bool {
+        let (w, h) = self.size();
+        if (w - width).abs() < 2.0 && (h - height).abs() < 2.0 {
+            return false;
+        }
+        self.preset = SizePreset::Custom;
+        self.custom_size = Some((width.round(), height.round()));
+        true
+    }
 }
 
 impl Default for Config {
@@ -48,6 +128,7 @@ impl Default for Config {
             server: None,
             start_player: true,
             mac: random_mac(),
+            window: WindowPrefs::default(),
         }
     }
 }
@@ -231,6 +312,44 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         fs::write(Config::path(dir.path()), "not json").unwrap();
         assert!(Config::load(dir.path()).config.autodetect);
+    }
+
+    #[test]
+    fn window_prefs_default_when_missing() {
+        // A config written before window prefs existed.
+        let loaded =
+            Config::parse(r#"{"version":2,"autodetect":true,"mac":"02:00:00:00:00:01"}"#).unwrap();
+        assert_eq!(loaded.config.window, WindowPrefs::default());
+        assert_eq!(loaded.config.window.size(), (440.0, 700.0));
+        assert_eq!(loaded.config.window.opacity(), DEFAULT_OPACITY);
+    }
+
+    #[test]
+    fn resize_to_preset_size_is_ignored() {
+        let mut prefs = WindowPrefs::default();
+        assert!(!prefs.record_resize(440.4, 699.2));
+        assert_eq!(prefs.preset, SizePreset::Portrait);
+
+        assert!(prefs.record_resize(500.3, 720.0));
+        assert_eq!(prefs.preset, SizePreset::Custom);
+        assert_eq!(prefs.size(), (500.0, 720.0));
+
+        prefs.preset = SizePreset::Landscape;
+        assert_eq!(prefs.size(), (940.0, 580.0));
+        // Custom size is remembered for when the user resizes again.
+        assert_eq!(prefs.custom_size, Some((500.0, 720.0)));
+    }
+
+    #[test]
+    fn custom_without_size_falls_back_and_opacity_clamps() {
+        let prefs = WindowPrefs {
+            preset: SizePreset::Custom,
+            custom_size: None,
+            opacity: 5,
+            ..WindowPrefs::default()
+        };
+        assert_eq!(prefs.size(), (440.0, 700.0));
+        assert_eq!(prefs.opacity(), MIN_OPACITY);
     }
 
     #[test]

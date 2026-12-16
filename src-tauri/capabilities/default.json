@@ -3,5 +3,10 @@
   "identifier": "default",
   "description": "Local UI pages only. The LMS iframe is a remote origin and gets no IPC access.",
   "windows": ["main", "server"],
-  "permissions": ["core:event:default", "core:window:allow-close"]
+  "permissions": [
+    "core:event:default",
+    "core:window:allow-close",
+    "core:window:allow-start-dragging",
+    "core:window:allow-start-resize-dragging"
+  ]
 }
