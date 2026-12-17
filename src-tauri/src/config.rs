@@ -55,7 +55,7 @@ impl SizePreset {
     /// Logical size in points/DIPs. `Custom` has no fixed size.
     pub fn size(self) -> Option<(f64, f64)> {
         match self {
-            SizePreset::Portrait => Some((440.0, 700.0)),
+            SizePreset::Portrait => Some((440.0, 710.0)),
             SizePreset::Landscape => Some((940.0, 580.0)),
             SizePreset::Custom => None,
         }
@@ -320,14 +320,14 @@ mod tests {
         let loaded =
             Config::parse(r#"{"version":2,"autodetect":true,"mac":"02:00:00:00:00:01"}"#).unwrap();
         assert_eq!(loaded.config.window, WindowPrefs::default());
-        assert_eq!(loaded.config.window.size(), (440.0, 700.0));
+        assert_eq!(loaded.config.window.size(), (440.0, 710.0));
         assert_eq!(loaded.config.window.opacity(), DEFAULT_OPACITY);
     }
 
     #[test]
     fn resize_to_preset_size_is_ignored() {
         let mut prefs = WindowPrefs::default();
-        assert!(!prefs.record_resize(440.4, 699.2));
+        assert!(!prefs.record_resize(440.4, 709.2));
         assert_eq!(prefs.preset, SizePreset::Portrait);
 
         assert!(prefs.record_resize(500.3, 720.0));
@@ -348,7 +348,7 @@ mod tests {
             opacity: 5,
             ..WindowPrefs::default()
         };
-        assert_eq!(prefs.size(), (440.0, 700.0));
+        assert_eq!(prefs.size(), (440.0, 710.0));
         assert_eq!(prefs.opacity(), MIN_OPACITY);
     }
 
