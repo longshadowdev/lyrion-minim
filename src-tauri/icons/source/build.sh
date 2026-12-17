@@ -50,4 +50,7 @@ render app-small 32 "$icons/tray/windows.png"
 # template mode. 64 px stays sharp on HiDPI panels.
 render app-small 64 "$icons/tray/linux.png"
 
+# 6. The icon shown in the About and update windows.
+cp "$svg/app.svg" "$(dirname "$(dirname "$icons")")/ui/icon.svg"
+
 echo "icons written to $icons"

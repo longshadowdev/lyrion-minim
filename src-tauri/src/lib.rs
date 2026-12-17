@@ -21,6 +21,8 @@ pub use window::show as show_main;
 pub use window::toggle as toggle_main;
 
 const SERVER_WINDOW: &str = "server";
+const ABOUT_WINDOW: &str = "about";
+const REPO_URL: &str = "https://github.com/longshadowdev/lyrion-minim";
 const DISCOVERY_WINDOW: Duration = Duration::from_millis(1500);
 
 pub struct AppState {
@@ -169,31 +171,58 @@ pub fn player_url(config: &Config) -> Option<String> {
 // Windows
 
 pub fn open_server_window<R: Runtime>(app: &AppHandle<R>) {
-    if let Some(window) = app.get_webview_window(SERVER_WINDOW) {
+    open_dialog(
+        app,
+        SERVER_WINDOW,
+        "server.html",
+        "Connect to Lyrion Music Server",
+        (380.0, 190.0),
+    );
+}
+
+pub fn open_about_window<R: Runtime>(app: &AppHandle<R>) {
+    open_dialog(
+        app,
+        ABOUT_WINDOW,
+        "about.html",
+        "About Lyrion Minim",
+        (360.0, 340.0),
+    );
+}
+
+/// Show a small fixed-size window for one of the local pages, or focus it if
+/// it's already open.
+pub(crate) fn open_dialog<R: Runtime>(
+    app: &AppHandle<R>,
+    label: &str,
+    page: &str,
+    title: &str,
+    (width, height): (f64, f64),
+) {
+    if let Some(window) = app.get_webview_window(label) {
         let _ = window.show();
         let _ = window.set_focus();
         return;
     }
-    let built =
-        WebviewWindowBuilder::new(app, SERVER_WINDOW, WebviewUrl::App("server.html".into()))
-            .title("Connect to Lyrion Music Server")
-            .inner_size(380.0, 190.0)
-            .resizable(false)
-            .minimizable(false)
-            .maximizable(false)
-            .center()
-            .focused(true)
-            .build();
+    let built = WebviewWindowBuilder::new(app, label, WebviewUrl::App(page.into()))
+        .title(title)
+        .inner_size(width, height)
+        .resizable(false)
+        .minimizable(false)
+        .maximizable(false)
+        .center()
+        .focused(true)
+        .build();
     match built {
         Ok(window) => {
             let _ = window.set_focus();
         }
-        Err(err) => log::error!("couldn't open server window: {err}"),
+        Err(err) => log::error!("couldn't open {label} window: {err}"),
     }
 }
 
 // ---------------------------------------------------------------------------
-// Commands for the two local pages
+// Commands for the local pages
 
 #[tauri::command]
 fn get_player_url(app: AppHandle) -> Option<String> {
@@ -228,6 +257,41 @@ async fn connect_server(app: AppHandle, host: String, port: u16) -> Result<(), S
     }
     show_main(&app);
     Ok(())
+}
+
+#[derive(serde::Serialize)]
+struct About {
+    version: String,
+}
+
+#[tauri::command]
+fn get_about(app: AppHandle) -> About {
+    About {
+        version: app.package_info().version.to_string(),
+    }
+}
+
+/// Open one of a fixed set of links in the browser. The pages name a link
+/// rather than pass a URL, so they can't be used to open anything else.
+#[tauri::command]
+fn open_link(app: AppHandle, link: String) -> Result<(), String> {
+    use tauri_plugin_opener::OpenerExt;
+    let version = app.package_info().version.to_string();
+    let url = match link.as_str() {
+        "repo" => REPO_URL.to_string(),
+        "release" => format!("{REPO_URL}/releases/tag/app-v{version}"),
+        "releases" => format!("{REPO_URL}/releases"),
+        "issues" => format!("{REPO_URL}/issues"),
+        "license" => format!("{REPO_URL}/blob/main/LICENSE"),
+        "lyrion" => "https://lyrion.org".to_string(),
+        "material" => "https://github.com/CDrummond/lms-material".to_string(),
+        "squeezelite" => "https://github.com/ralph-irving/squeezelite".to_string(),
+        "tauri" => "https://tauri.app".to_string(),
+        _ => return Err(format!("unknown link {link}")),
+    };
+    app.opener()
+        .open_url(url, None::<&str>)
+        .map_err(|e| e.to_string())
 }
 
 // ---------------------------------------------------------------------------
@@ -270,6 +334,7 @@ pub fn run() {
         .plugin(tauri_plugin_positioner::init())
         .plugin(tauri_plugin_autostart::Builder::new().build())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             #[cfg(target_os = "macos")]
@@ -321,6 +386,10 @@ pub fn run() {
             get_player_url,
             get_server,
             connect_server,
+            get_about,
+            open_link,
+            updater::get_update,
+            updater::install_update,
             window::get_appearance
         ])
         .build(tauri::generate_context!())

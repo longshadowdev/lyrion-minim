@@ -7,8 +7,7 @@ use crate::config::{SizePreset, WindowPrefs, DEFAULT_OPACITY};
 use crate::{state, window, AppState, UpdateStatus};
 use tauri::image::Image;
 use tauri::menu::{
-    AboutMetadata, CheckMenuItem, IsMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem,
-    Submenu,
+    CheckMenuItem, IsMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu,
 };
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Runtime};
@@ -97,19 +96,7 @@ fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         None::<&str>,
     )?;
     let login = CheckMenuItem::with_id(app, "login", "Launch at Login", true, login, None::<&str>)?;
-    let about = PredefinedMenuItem::about(
-        app,
-        Some("About Lyrion Minim"),
-        Some(AboutMetadata {
-            name: Some("Lyrion Minim".into()),
-            version: Some(app.package_info().version.to_string()),
-            comments: Some("A minimal menu bar client for Lyrion Music Server.".into()),
-            license: Some("GPL-3.0-or-later".into()),
-            website: Some("https://github.com/longshadowdev/lyrion-minim".into()),
-            website_label: Some("GitHub".into()),
-            ..Default::default()
-        }),
-    )?;
+    let about = MenuItem::with_id(app, "about", "About Lyrion Minim", true, None::<&str>)?;
     let auto_update = CheckMenuItem::with_id(
         app,
         "auto-update",
@@ -396,6 +383,7 @@ fn on_menu_event<R: Runtime>(app: &AppHandle<R>, event: MenuEvent) {
                 log::error!("couldn't change launch at login: {err}");
             }
         }
+        "about" => crate::open_about_window(app),
         "update" | "update-top" => crate::updater::check_now(app),
         "auto-update" => {
             st.update_config(|c| c.check_for_updates = !c.check_for_updates);
