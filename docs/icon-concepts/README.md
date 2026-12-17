@@ -1,5 +1,17 @@
 # Icon concepts
 
+## Round 3
+
+![Round 3](round-3/sheet.png)
+
+Shortlist: **A** (upright minim + play), **2** (play-flag minim, with a slightly wider gap), **4** (minim with sound).
+The notehead/stem joint is fixed in all three. The notehead is tilted 24° (only its hollow is steeper),
+and the stem's right edge sits exactly on the notehead's right-most point:
+
+![Joint close-up](round-3/junction-closeup.png)
+
+Files: [`round-3/`](round-3/)
+
 ## Round 2
 
 ![Round 2](round-2/sheet.png)

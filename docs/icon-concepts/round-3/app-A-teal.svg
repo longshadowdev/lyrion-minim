@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#2f8f9d"/><stop offset="1" stop-color="#1b5e6b"/></linearGradient></defs>
+  
+    <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+    <g transform="translate(212 226) scale(6)" opacity="0.25"><g fill="#000"><g transform="translate(4.5 -1)"><path fill-rule="evenodd" d="M 38.88 72.71 A 13 9.3 -24 1 0 15.12 83.29 A 13 9.3 -24 1 0 38.88 72.71 Z M 33.35 73.04 A 8.06 4.2780000000000005 -38 1 0 20.65 82.96 A 8.06 4.2780000000000005 -38 1 0 33.35 73.04 Z"/><path d="M 33.86 75.54 L 33.86 16 Q 33.86 14 35.86 14
+    L 37.46 14 Q 39.46 14 39.46 16 L 39.46 75.54 Z"/><path d="M54.96394733482674 17 L54.96394733482674 75 L86.96394733482674 46 Z" stroke="#000" stroke-width="6" stroke-linejoin="round"/></g></g></g>
+    <g transform="translate(212 212) scale(6)"><g fill="#ffffff"><g transform="translate(4.5 -1)"><path fill-rule="evenodd" d="M 38.88 72.71 A 13 9.3 -24 1 0 15.12 83.29 A 13 9.3 -24 1 0 38.88 72.71 Z M 33.35 73.04 A 8.06 4.2780000000000005 -38 1 0 20.65 82.96 A 8.06 4.2780000000000005 -38 1 0 33.35 73.04 Z"/><path d="M 33.86 75.54 L 33.86 16 Q 33.86 14 35.86 14
+    L 37.46 14 Q 39.46 14 39.46 16 L 39.46 75.54 Z"/><path d="M54.96394733482674 17 L54.96394733482674 75 L86.96394733482674 46 Z" stroke="#ffffff" stroke-width="6" stroke-linejoin="round"/></g></g></g>
+  <rect x="100.5" y="100.5" width="823" height="823" rx="185" fill="none" stroke="#ffffff" stroke-opacity="0.3"/>
+</svg>
