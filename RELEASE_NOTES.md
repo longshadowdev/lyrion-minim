@@ -1,3 +1,2 @@
-Tests in-app updates. If you're reading this in the app's update dialog, updating works.
-
-- Release notes now appear in the update dialog.
+- **New update window**: release notes are left-aligned and easier to read, with a progress bar while the update downloads. You'll see it from the next update onwards.
+- **About window** with links to the project on GitHub, this version's release notes and issue reporting.
