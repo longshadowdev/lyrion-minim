@@ -8,7 +8,7 @@
 //   app-macos.svg      1024 canvas, 824 plate on Apple's macOS icon grid, with shadow
 //   app.svg            1024 canvas, near full-bleed plate for Windows and Linux
 //   app-small.svg      heavier strokes and a bigger glyph, for 16 to 32 px
-//   tray-template.svg  black glyph on transparent, cropped tight (macOS menu bar template)
+//   tray-template.svg  black glyph on transparent, padded to menu bar size (macOS template)
 const fs = require("fs");
 const path = require("path");
 
@@ -150,9 +150,11 @@ write("app-small.svg", 1024, 1024, plateIcon({ x: 0, size: 1024, fill: 0.76, wei
 // 18 pt tall and tints it for light, dark and highlighted menu bars, so it
 // must be single colour with no background.
 {
-  const weight = 1.2, box = glyphBox(weight);
-  const pad = box.h / 16; // 1 pt of the 18 pt height, above and below
-  const w = Math.ceil(box.w + pad * 2), h = Math.ceil(box.h + pad * 2);
+  // macOS scales the image to 18 pt tall, so the canvas carries the padding:
+  // the glyph takes 13.5 pt of it, in line with the system's menu bar icons.
+  // Slightly heavier strokes keep it crisp at that size.
+  const weight = 1.3, box = glyphBox(weight);
+  const h = box.h / 0.75, w = Math.max(h, box.w + 4);
   write("tray-template.svg", w, h, {
     defs: "",
     body: `<g transform="translate(${f2((w - box.w) / 2 - box.x)} ${f2((h - box.h) / 2 - box.y)})">${glyph("#000", { weight })}</g>`,

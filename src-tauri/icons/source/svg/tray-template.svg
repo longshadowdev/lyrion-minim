@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="74" height="87" viewBox="0 0 74 87">
+<svg xmlns="http://www.w3.org/2000/svg" width="102.3531169449411" height="102.3531169449411" viewBox="0 0 102.3531169449411 102.3531169449411">
 <defs></defs>
-<g transform="translate(-12.64 -6.88)"><g transform="translate(1 0)" fill="#000">
+<g transform="translate(0.89 0.79)"><g transform="translate(1 0)" fill="#000">
     <path fill-rule="evenodd" d="M 42.79 72.31 A 14 10 -24 1 0 17.21 83.69 A 14 10 -24 1 0 42.79 72.31 Z M 36.29 73.08 A 7.9856 4.232000000000001 -38 1 0 23.71 82.92 A 7.9856 4.232000000000001 -38 1 0 36.29 73.08 Z"/>
-    <path d="M 35.98 75.34 L 35.98 14 Q 35.98 12 37.98 12 L 41.42 12 Q 43.42 12 43.42 14 L 43.42 75.34 Z"/>
-    <g fill="none" stroke="#000" stroke-width="7.2" stroke-linecap="round">
-      <path d="M 55.22 32 A 16 16 0 0 1 55.22 56"/>
-      <path d="M 66.42 22 A 28 28 0 0 1 66.42 66"/>
+    <path d="M 35.36 75.34 L 35.36 14 Q 35.36 12 37.36 12 L 41.42 12 Q 43.42 12 43.42 14 L 43.42 75.34 Z"/>
+    <g fill="none" stroke="#000" stroke-width="7.8" stroke-linecap="round">
+      <path d="M 55.62 32 A 16 16 0 0 1 55.62 56"/>
+      <path d="M 67.42 22 A 28 28 0 0 1 67.42 66"/>
     </g>
   </g></g>
 </svg>
