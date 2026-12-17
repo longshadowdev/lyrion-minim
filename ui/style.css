@@ -1,0 +1,130 @@
+:root {
+  font: menu;
+  font-family: system-ui, -apple-system, "Segoe UI", Ubuntu, sans-serif;
+  font-size: 13px;
+  accent-color: AccentColor;
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+}
+[hidden] { display: none !important; }
+
+/* ---------------------------------------------------------------------------
+   Player: borderless, rounded, translucent popover.
+   The page itself must stay transparent (no color-scheme, no background) so
+   the window's corners show through. */
+html:has(body.player), body.player {
+  background: transparent;
+  overflow: hidden;
+}
+#shell {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  /* clip-path (unlike border-radius + overflow) reliably clips iframes in WebKit. */
+  border-radius: 10px;
+  clip-path: inset(0 round 10px);
+  isolation: isolate;
+}
+#drag {
+  flex: none;
+  height: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(32 32 32 / 0.92);
+  cursor: grab;
+}
+#drag .pill {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.35);
+  pointer-events: none;
+}
+#content {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+}
+#content iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+#grip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 14px;
+  height: 14px;
+  z-index: 1;
+  cursor: nwse-resize;
+  background: linear-gradient(135deg,
+    transparent 45%, rgb(255 255 255 / 0.45) 45% 52%,
+    transparent 52% 67%, rgb(255 255 255 / 0.45) 67% 74%, transparent 74%);
+}
+.empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  padding: 0 2em;
+  background: #f4f4f4;
+  color: #6e6e6e;
+}
+.empty strong { color: #1d1d1d; font-size: 1.15em; }
+.empty p { margin: 0.3em 0; }
+@media (prefers-color-scheme: dark) {
+  .empty { background: #262626; color: #9a9a9a; }
+  .empty strong { color: #f0f0f0; }
+}
+
+/* ---------------------------------------------------------------------------
+   Server dialog: follows the OS light/dark theme. */
+body.dialog {
+  color-scheme: light dark;
+  background: Canvas;
+  color: CanvasText;
+  user-select: none;
+  -webkit-user-select: none;
+}
+form {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.intro { margin: 0; }
+.row { display: flex; gap: 10px; }
+.grow { flex: 1; }
+label { display: flex; flex-direction: column; gap: 4px; }
+input {
+  font: inherit;
+  padding: 4px 6px;
+  min-width: 0;
+}
+input[type="number"] { width: 6em; }
+.error {
+  margin: 0;
+  min-height: 1.3em;
+  color: #d70015;
+}
+@media (prefers-color-scheme: dark) {
+  .error { color: #ff6961; }
+}
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+button { font: inherit; padding: 4px 14px; }
+button.default { background: AccentColor; color: AccentColorText; border: 1px solid AccentColor; border-radius: 5px; }
+button.default:disabled { opacity: 0.6; }

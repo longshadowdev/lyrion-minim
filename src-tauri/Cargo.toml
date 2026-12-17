@@ -1,24 +1,35 @@
 [package]
 name = "lyrion-minim"
-version = "0.1.0"
-description = "Lyrion Minim. A minimal desktop client for Lyrion."
-authors = ["you"]
+version = "0.3.0"
+description = "A minimal menu bar client for Lyrion Music Server"
+authors = ["longshadowdev"]
+license = "GPL-3.0-or-later"
+repository = "https://github.com/longshadowdev/lyrion-minim"
 edition = "2021"
+rust-version = "1.80"
 
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+[lib]
+name = "lyrion_minim_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
-tauri-build = { version = "1", features = [] }
+tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "1", features = [ "http-all", "fs-read-file", "fs-create-dir", "fs-exists", "fs-write-file", "os-all", "window-set-size", "window-set-position", "window-set-decorations", "window-set-resizable", "process-exit", "shell-sidecar", "path-all", "system-tray", "macos-private-api"] }
+tauri = { version = "2", features = ["tray-icon", "macos-private-api"] }
+tauri-plugin-shell = "2"
+tauri-plugin-positioner = { version = "2", features = ["tray-icon"] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-autostart = "2"
+tauri-plugin-log = "2"
+log = "0.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-tauri-plugin-positioner = { version = "1.0.4", features = ["system-tray"] }
-tokio = { version = "1.24.1", features = ["full"] }
-nom = "7.1.3"
-anyhow = "1.0.71"
+tokio = { version = "1", features = ["net", "time", "io-util", "macros", "rt", "signal"] }
+thiserror = "2"
+gethostname = "1"
+tauri-plugin-updater = "2"
+tauri-plugin-dialog = "2"
 
-[features]
-# This feature is used for production builds or when a dev server is not specified, DO NOT REMOVE!!
-custom-protocol = ["tauri/custom-protocol"]
+[dev-dependencies]
+tempfile = "3"
