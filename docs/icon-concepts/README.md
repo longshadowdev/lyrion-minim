@@ -1,5 +1,11 @@
 # Icon concepts
 
+## Round 5: concept 4 in Lyrion colours
+
+![Round 5](round-5/sheet.png)
+
+Six palettes built around Lyrion green `#d4fca9`. Lime on a dark background: charcoal, forest and ink blue. A dark glyph on a lime background: forest and charcoal. And a tonal, all-green version. The menu bar icon stays a monochrome template whatever the app icon colour. Full-size SVGs are in `round-5/`.
+
 ## Round 4: softening the flag
 
 ![Round 4](round-4/sheet.png)
