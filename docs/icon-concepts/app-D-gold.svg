@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#3a3a3c"/><stop offset="1" stop-color="#1c1c1e"/>
+  </linearGradient></defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+  <rect x="100.5" y="100.5" width="823" height="823" rx="185" fill="none" stroke="#ffffff" stroke-opacity="0.3"/>
+  <g transform="translate(212 226) scale(6)" opacity="0.25"><g transform="translate(-8.58 -0.04)" fill="#000">
+    <g transform="rotate(8 40.20 78.00)">
+      <path fill-rule="evenodd" transform="rotate(-24 30 78)" d="M 14.879999999999999 78 a 15.120000000000001 10.752 0 1 0 30.240000000000002 0 a 15.120000000000001 10.752 0 1 0 -30.240000000000002 0 Z M 20.3232 78 a 9.6768 4.94592 0 1 0 19.3536 0 a 9.6768 4.94592 0 1 0 -19.3536 0 Z"/>
+    </g>
+    <path d="M46.34 14.23 L51.88 15.01 L43.25 76.41 L37.71 75.63 Z" stroke="#000" stroke-width="0.8" stroke-linejoin="round"/>
+    <path d="M59.42 14.75 L65.08 79.46 L100.19 43.79 Z" stroke="#000" stroke-width="6" stroke-linejoin="round"/>
+  </g></g>
+  <g transform="translate(212 212) scale(6)"><g transform="translate(-8.58 -0.04)" fill="#e3c56f">
+    <g transform="rotate(8 40.20 78.00)">
+      <path fill-rule="evenodd" transform="rotate(-24 30 78)" d="M 14.879999999999999 78 a 15.120000000000001 10.752 0 1 0 30.240000000000002 0 a 15.120000000000001 10.752 0 1 0 -30.240000000000002 0 Z M 20.3232 78 a 9.6768 4.94592 0 1 0 19.3536 0 a 9.6768 4.94592 0 1 0 -19.3536 0 Z"/>
+    </g>
+    <path d="M46.34 14.23 L51.88 15.01 L43.25 76.41 L37.71 75.63 Z" stroke="#e3c56f" stroke-width="0.8" stroke-linejoin="round"/>
+    <path d="M59.42 14.75 L65.08 79.46 L100.19 43.79 Z" stroke="#e3c56f" stroke-width="6" stroke-linejoin="round"/>
+  </g></g>
+</svg>
