@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#3a3a3c"/><stop offset="1" stop-color="#1c1c1e"/></linearGradient></defs>
+  
+    <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+    <g transform="translate(212 226) scale(6)" opacity="0.25"><g fill="#000"><g transform="translate(0.5 -1)"><g transform="rotate(-24 30 77)"><path fill-rule="evenodd" transform="rotate(-14 30 77)"
+    d="M 17.5 77 a 12.5 9 0 1 0 25 0 a 12.5 9 0 1 0 -25 0 Z M 22 77 a 8 4.140000000000001 0 1 0 16 0 a 8 4.140000000000001 0 1 0 -16 0 Z"/></g><rect x="35.15" y="14" width="5.6" height="61.00" rx="2"/><g transform="translate(99 0) scale(-1 1)"><g transform="rotate(-24 30 77)"><path fill-rule="evenodd" transform="rotate(-14 30 77)"
+    d="M 17.5 77 a 12.5 9 0 1 0 25 0 a 12.5 9 0 1 0 -25 0 Z M 22 77 a 8 4.140000000000001 0 1 0 16 0 a 8 4.140000000000001 0 1 0 -16 0 Z"/></g><rect x="35.15" y="14" width="5.6" height="61.00" rx="2"/></g></g></g></g>
+    <g transform="translate(212 212) scale(6)"><g fill="#e3c56f"><g transform="translate(0.5 -1)"><g transform="rotate(-24 30 77)"><path fill-rule="evenodd" transform="rotate(-14 30 77)"
+    d="M 17.5 77 a 12.5 9 0 1 0 25 0 a 12.5 9 0 1 0 -25 0 Z M 22 77 a 8 4.140000000000001 0 1 0 16 0 a 8 4.140000000000001 0 1 0 -16 0 Z"/></g><rect x="35.15" y="14" width="5.6" height="61.00" rx="2"/><g transform="translate(99 0) scale(-1 1)"><g transform="rotate(-24 30 77)"><path fill-rule="evenodd" transform="rotate(-14 30 77)"
+    d="M 17.5 77 a 12.5 9 0 1 0 25 0 a 12.5 9 0 1 0 -25 0 Z M 22 77 a 8 4.140000000000001 0 1 0 16 0 a 8 4.140000000000001 0 1 0 -16 0 Z"/></g><rect x="35.15" y="14" width="5.6" height="61.00" rx="2"/></g></g></g></g>
+  <rect x="100.5" y="100.5" width="823" height="823" rx="185" fill="none" stroke="#ffffff" stroke-opacity="0.3"/>
+</svg>

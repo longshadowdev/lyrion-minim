@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#3a3a3c"/><stop offset="1" stop-color="#1c1c1e"/></linearGradient></defs>
+  
+    <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+    <g transform="translate(212 226) scale(6)" opacity="0.25"><g fill="#000"><g transform="translate(2 0)"><g transform="rotate(-24 30 78)"><path fill-rule="evenodd" transform="rotate(-14 30 78)"
+    d="M 16 78 a 14 10 0 1 0 28 0 a 14 10 0 1 0 -28 0 Z M 21.04 78 a 8.96 4.6000000000000005 0 1 0 17.92 0 a 8.96 4.6000000000000005 0 1 0 -17.92 0 Z"/></g><rect x="35.84" y="12" width="6.2" height="64.00" rx="2"/>
+      <g fill="none" stroke="#000" stroke-width="6" stroke-linecap="round">
+        <path d="M 58 32 A 16 16 0 0 1 58 56"/>
+        <path d="M 68 22 A 28 28 0 0 1 68 66"/>
+      </g></g></g></g>
+    <g transform="translate(212 212) scale(6)"><g fill="#e3c56f"><g transform="translate(2 0)"><g transform="rotate(-24 30 78)"><path fill-rule="evenodd" transform="rotate(-14 30 78)"
+    d="M 16 78 a 14 10 0 1 0 28 0 a 14 10 0 1 0 -28 0 Z M 21.04 78 a 8.96 4.6000000000000005 0 1 0 17.92 0 a 8.96 4.6000000000000005 0 1 0 -17.92 0 Z"/></g><rect x="35.84" y="12" width="6.2" height="64.00" rx="2"/>
+      <g fill="none" stroke="#e3c56f" stroke-width="6" stroke-linecap="round">
+        <path d="M 58 32 A 16 16 0 0 1 58 56"/>
+        <path d="M 68 22 A 28 28 0 0 1 68 66"/>
+      </g></g></g></g>
+  <rect x="100.5" y="100.5" width="823" height="823" rx="185" fill="none" stroke="#ffffff" stroke-opacity="0.3"/>
+</svg>
