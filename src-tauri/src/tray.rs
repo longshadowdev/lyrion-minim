@@ -4,7 +4,7 @@
 //! place: it's small, and this keeps the menu a pure function of state.
 
 use crate::config::{SizePreset, WindowPrefs, DEFAULT_OPACITY};
-use crate::{state, window, AppState};
+use crate::{state, window, AppState, UpdateStatus};
 use tauri::image::Image;
 use tauri::menu::{
     AboutMetadata, CheckMenuItem, IsMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem,
@@ -110,24 +110,62 @@ fn build_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
             ..Default::default()
         }),
     )?;
+    let auto_update = CheckMenuItem::with_id(
+        app,
+        "auto-update",
+        "Check for Updates Automatically",
+        true,
+        config.check_for_updates,
+        None::<&str>,
+    )?;
+    let status = st.update_status();
+    let (update_label, update_enabled) = match &status {
+        UpdateStatus::Idle => ("Check for Updates…".to_string(), true),
+        UpdateStatus::Checking => ("Checking for Updates…".to_string(), false),
+        UpdateStatus::Available(v) => (format!("Install Update {v}…"), true),
+        UpdateStatus::Installing => ("Installing Update…".to_string(), false),
+    };
+    let update = MenuItem::with_id(app, "update", update_label, update_enabled, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "Quit Lyrion Minim", true, None::<&str>)?;
 
-    Menu::with_items(
-        app,
-        &[
-            &show,
-            &PredefinedMenuItem::separator(app)?,
-            &player,
-            &server,
-            &window,
-            &PredefinedMenuItem::separator(app)?,
-            &start_player,
-            &login,
-            &PredefinedMenuItem::separator(app)?,
-            &about,
-            &quit,
-        ],
-    )
+    // An available update also goes at the top of the menu, where it's seen.
+    let banner = match &status {
+        UpdateStatus::Available(v) => Some(MenuItem::with_id(
+            app,
+            "update-top",
+            format!("Update Available: {v}…"),
+            true,
+            None::<&str>,
+        )?),
+        _ => None,
+    };
+    let seps = [
+        PredefinedMenuItem::separator(app)?,
+        PredefinedMenuItem::separator(app)?,
+        PredefinedMenuItem::separator(app)?,
+        PredefinedMenuItem::separator(app)?,
+    ];
+    let mut items: Vec<&dyn IsMenuItem<R>> = Vec::new();
+    if let Some(banner) = &banner {
+        items.push(banner);
+        items.push(&seps[0]);
+    }
+    items.extend([
+        &show as &dyn IsMenuItem<R>,
+        &seps[1],
+        &player,
+        &server,
+        &window,
+        &seps[2],
+        &start_player,
+        &login,
+        &auto_update,
+        &seps[3],
+        &about,
+        &update,
+        &quit,
+    ]);
+    Menu::with_items(app, &items)
 }
 
 fn server_submenu<R: Runtime>(app: &AppHandle<R>, st: &AppState) -> tauri::Result<Submenu<R>> {
@@ -357,6 +395,10 @@ fn on_menu_event<R: Runtime>(app: &AppHandle<R>, event: MenuEvent) {
             if let Err(err) = result {
                 log::error!("couldn't change launch at login: {err}");
             }
+        }
+        "update" | "update-top" => crate::updater::check_now(app),
+        "auto-update" => {
+            st.update_config(|c| c.check_for_updates = !c.check_for_updates);
         }
         "quit" => {
             st.player().stop();

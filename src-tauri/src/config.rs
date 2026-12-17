@@ -40,6 +40,8 @@ pub struct Config {
     pub mac: String,
     /// Player window size, behaviour and appearance.
     pub window: WindowPrefs,
+    /// Check GitHub Releases for a new version in the background.
+    pub check_for_updates: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -129,6 +131,7 @@ impl Default for Config {
             start_player: true,
             mac: random_mac(),
             window: WindowPrefs::default(),
+            check_for_updates: true,
         }
     }
 }

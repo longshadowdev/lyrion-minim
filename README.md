@@ -14,6 +14,12 @@ now-playing screen in a small popover window under the tray icon.
   - **Server**: servers found on your network, *Auto-detect*, *Search Again*, and
     *Other Server…* to enter an address by hand (for example over a VPN).
   - **Start Player on Launch** and **Launch at Login**.
+  - **Check for Updates…** and **Check for Updates Automatically** (on by default).
+    The app checks GitHub Releases at launch and every 6 hours. When it finds a new
+    version, *Update Available* appears at the top of the menu; it never pops up a
+    dialog on its own. Installing stops the player, replaces the app and restarts it.
+    On Linux this works for the AppImage, and for the .deb/.rpm with an admin password
+    prompt.
   - **Window**:
     - *Portrait* (440×710, default) or *Landscape* (940×580) size.
     - *Resizable*: drag the edges or the corner grip. The size is remembered as *Custom*.
@@ -113,8 +119,23 @@ ImageMagick and the Tauri CLI. It writes:
 ### Releasing
 
 Bump `version` in `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, then push to
-the `release` branch. CI builds all platforms into a draft GitHub release. Every pull
-request also produces unsigned test builds under the workflow run's *Artifacts*.
+the `release` branch. CI builds all platforms into a draft GitHub release, along with
+signed update bundles and the `latest.json` update manifest. Publish the draft to send it
+to installed apps. Every pull request also produces test builds under the workflow run's
+*Artifacts*, without update bundles.
+
+Update bundles are signed with a minisign key (separate from macOS code signing). One-time
+setup:
+
+```sh
+cargo tauri signer generate -w ~/.tauri/lyrion-minim.key   # or: npx @tauri-apps/cli signer generate -w ...
+gh secret set TAURI_SIGNING_PRIVATE_KEY < ~/.tauri/lyrion-minim.key
+gh secret set TAURI_SIGNING_PRIVATE_KEY_PASSWORD             # the password you chose
+```
+
+Put the contents of `~/.tauri/lyrion-minim.key.pub` in `plugins.updater.pubkey` in
+`src-tauri/tauri.conf.json`. Keep the private key backed up: installed apps accept only
+updates signed with it.
 
 ## License
 

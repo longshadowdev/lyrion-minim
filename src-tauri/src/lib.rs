@@ -3,6 +3,7 @@ mod discovery;
 mod player;
 mod server;
 mod tray;
+pub mod updater;
 mod window;
 
 use config::{Config, Server};
@@ -15,6 +16,7 @@ use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter, Manager, RunEvent, Runtime, WebviewUrl, WebviewWindowBuilder};
 use window::MAIN;
 
+pub use updater::Status as UpdateStatus;
 pub use window::show as show_main;
 pub use window::toggle as toggle_main;
 
@@ -28,6 +30,10 @@ pub struct AppState {
     scanning: AtomicBool,
     player: Player,
     blur_hidden_at: Mutex<Option<Instant>>,
+    update: Mutex<Option<tauri_plugin_updater::Update>>,
+    update_status: Mutex<updater::Status>,
+    /// A check or install is in progress.
+    update_busy: AtomicBool,
 }
 
 impl AppState {
@@ -41,6 +47,10 @@ impl AppState {
 
     pub fn discovered(&self) -> Vec<Discovered> {
         lock(&self.discovered).clone()
+    }
+
+    pub fn update_status(&self) -> updater::Status {
+        lock(&self.update_status).clone()
     }
 
     pub fn is_scanning(&self) -> bool {
@@ -259,6 +269,8 @@ pub fn run() {
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_positioner::init())
         .plugin(tauri_plugin_autostart::Builder::new().build())
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             #[cfg(target_os = "macos")]
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
@@ -279,6 +291,9 @@ pub fn run() {
                 scanning: AtomicBool::new(false),
                 player: Player::default(),
                 blur_hidden_at: Mutex::default(),
+                update: Mutex::default(),
+                update_status: Mutex::default(),
+                update_busy: AtomicBool::new(false),
             });
 
             let handle = app.handle();
@@ -294,6 +309,7 @@ pub fn run() {
             } else if config.server.is_none() {
                 open_server_window(handle);
             }
+            updater::start_background_checks(handle);
             Ok(())
         })
         .on_window_event(|window, event| {
