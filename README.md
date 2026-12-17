@@ -97,6 +97,19 @@ lipo -create -output lyrion-minim-squeezelite-universal-apple-darwin \
   lyrion-minim-squeezelite-x86_64-apple-darwin lyrion-minim-squeezelite-aarch64-apple-darwin
 ```
 
+### Icons
+
+All icons come from one generator, `src-tauri/icons/source/generate.js`. After changing
+it, run `src-tauri/icons/source/build.sh`, which needs node, `rsvg-convert` (librsvg),
+ImageMagick and the Tauri CLI. It writes:
+
+- `icon.icns` for macOS, on Apple's icon grid with a transparent margin and drop shadow.
+- `icon.ico` for Windows. The 16 to 32 px sizes use heavier strokes so they stay sharp.
+- PNGs for Linux and the Windows Store logos.
+- `tray/` icons:
+  - macOS: a black template image, which macOS tints to match the menu bar.
+  - Windows and Linux: full colour.
+
 ### Releasing
 
 Bump `version` in `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, then push to

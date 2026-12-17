@@ -5,6 +5,7 @@
 
 use crate::config::{SizePreset, WindowPrefs, DEFAULT_OPACITY};
 use crate::{state, window, AppState};
+use tauri::image::Image;
 use tauri::menu::{
     AboutMetadata, CheckMenuItem, IsMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem,
     Submenu,
@@ -33,11 +34,26 @@ pub fn create<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
                 crate::toggle_main(tray.app_handle());
             }
         });
-    if let Some(icon) = app.default_window_icon() {
-        builder = builder.icon(icon.clone());
+    builder = builder.icon(tray_icon());
+    // A template image is drawn by macOS in the menu bar's own colour, so it
+    // matches light, dark and highlighted menu bars like the system icons.
+    #[cfg(target_os = "macos")]
+    {
+        builder = builder.icon_as_template(true);
     }
     builder.build(app)?;
     Ok(())
+}
+
+/// The tray icon for this platform, built by `icons/source/build.sh`.
+fn tray_icon() -> Image<'static> {
+    #[cfg(target_os = "macos")]
+    let icon = tauri::include_image!("icons/tray/macos-template.png");
+    #[cfg(windows)]
+    let icon = tauri::include_image!("icons/tray/windows.png");
+    #[cfg(not(any(target_os = "macos", windows)))]
+    let icon = tauri::include_image!("icons/tray/linux.png");
+    icon
 }
 
 /// Rebuild the menu to reflect current state.
