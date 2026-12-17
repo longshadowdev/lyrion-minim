@@ -1,6 +1,6 @@
 [package]
 name = "lyrion-minim"
-version = "0.3.0"
+version = "0.3.1"
 description = "A minimal menu bar client for Lyrion Music Server"
 authors = ["longshadowdev"]
 license = "GPL-3.0-or-later"
