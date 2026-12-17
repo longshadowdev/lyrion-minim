@@ -14,10 +14,12 @@ now-playing screen in a small popover window under the tray icon.
   - **Server**: servers found on your network, *Auto-detect*, *Search Again*, and
     *Other Server…* to enter an address by hand (for example over a VPN).
   - **Start Player on Launch** and **Launch at Login**.
+  - **About Lyrion Minim**: version, and links to the project, release notes and issues.
   - **Check for Updates…** and **Check for Updates Automatically** (on by default).
     The app checks GitHub Releases at launch and every 6 hours. When it finds a new
     version, *Update Available* appears at the top of the menu; it never pops up a
-    dialog on its own. Installing stops the player, replaces the app and restarts it.
+    window on its own. The update window shows the release notes and download progress.
+    Installing stops the player, replaces the app and restarts it.
     On Linux this works for the AppImage, and for the .deb/.rpm with an admin password
     prompt.
   - **Window**:

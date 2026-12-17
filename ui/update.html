@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Software Update</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="links.js" defer></script>
+    <script src="update.js" defer></script>
+  </head>
+  <body class="dialog">
+    <main class="update">
+      <header>
+        <img src="icon.svg" alt="" />
+        <div>
+          <h1 id="title">Checking…</h1>
+          <p id="subtitle" class="muted"></p>
+        </div>
+      </header>
+      <h2 id="notes-heading" hidden>What's new</h2>
+      <div id="notes" hidden></div>
+      <footer>
+        <div class="status" id="status-box" hidden>
+          <span id="status" role="status"></span>
+          <progress id="progress" max="100" hidden></progress>
+        </div>
+        <div class="buttons">
+          <button type="button" id="later">Later</button>
+          <button type="button" id="install" class="default">Install and Restart</button>
+        </div>
+      </footer>
+    </main>
+  </body>
+</html>

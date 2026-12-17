@@ -5,18 +5,20 @@
 //! off in the tray menu), or on demand from "Check for Updates…".
 //!
 //! Background checks only change the tray menu, so the app never interrupts
-//! with a dialog on its own. A manual check always answers with a dialog.
+//! with a dialog on its own. A manual check always answers: "up to date" and
+//! errors use a native message box, and an available update opens the update
+//! window (ui/update.html), which shows the notes and install progress.
 
 use crate::{lock, state, tray};
 use std::sync::atomic::Ordering;
 use std::time::Duration;
-use tauri::{AppHandle, Runtime};
+use tauri::{AppHandle, Emitter, Manager, Runtime};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 use tauri_plugin_updater::{Update, UpdaterExt};
 
 const FIRST_CHECK_DELAY: Duration = Duration::from_secs(10);
 const CHECK_INTERVAL: Duration = Duration::from_secs(6 * 60 * 60);
-const MAX_NOTES_CHARS: usize = 600;
+pub const UPDATE_WINDOW: &str = "update";
 
 /// Where the updater is up to, shown in the tray menu.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -107,38 +109,58 @@ async fn check<R: Runtime>(app: &AppHandle<R>, interactive: bool) {
     }
 }
 
-fn prompt_install<R: Runtime>(app: &AppHandle<R>, update: Update) {
-    let mut text = format!(
-        "Lyrion Minim {} is available. You have {}.\n\n\
-         The player stops while the update installs, then the app restarts.",
-        update.version, update.current_version
+fn prompt_install<R: Runtime>(app: &AppHandle<R>, _update: Update) {
+    crate::open_dialog(
+        app,
+        UPDATE_WINDOW,
+        "update.html",
+        "Software Update",
+        (440.0, 380.0),
     );
-    if let Some(notes) = update
-        .body
-        .as_deref()
-        .map(str::trim)
-        .filter(|n| !n.is_empty())
-    {
-        text.push_str("\n\n");
-        text.push_str(&truncate(notes, MAX_NOTES_CHARS));
-    }
-    let app2 = app.clone();
-    app.dialog()
-        .message(text)
-        .title("Update Available")
-        .kind(MessageDialogKind::Info)
-        .buttons(MessageDialogButtons::OkCancelCustom(
-            "Install and Restart".into(),
-            "Later".into(),
-        ))
-        .show(move |install| {
-            if install {
-                tauri::async_runtime::spawn(async move { install_update(&app2, update).await });
-            }
-        });
 }
 
-async fn install_update<R: Runtime>(app: &AppHandle<R>, update: Update) {
+/// What the update window shows.
+#[derive(Debug, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateInfo {
+    version: String,
+    current_version: String,
+    /// Release notes as written (Markdown); the page renders them.
+    notes: Option<String>,
+    installing: bool,
+}
+
+#[derive(Debug, Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Progress {
+    /// Percent downloaded, when the server sends a size.
+    percent: Option<u8>,
+    /// The download is done and the update is being installed.
+    installing: bool,
+}
+
+#[tauri::command]
+pub fn get_update(app: AppHandle) -> Option<UpdateInfo> {
+    let st = state(&app);
+    let update = lock(&st.update).clone()?;
+    Some(UpdateInfo {
+        version: update.version,
+        current_version: update.current_version,
+        notes: update.body.filter(|n| !n.trim().is_empty()),
+        installing: st.update_status() == Status::Installing,
+    })
+}
+
+#[tauri::command]
+pub fn install_update(app: AppHandle) -> Result<(), String> {
+    let update = lock(&state(&app).update)
+        .clone()
+        .ok_or("No update is available.")?;
+    tauri::async_runtime::spawn(async move { install(&app, update).await });
+    Ok(())
+}
+
+async fn install<R: Runtime>(app: &AppHandle<R>, update: Update) {
     let st = state(app);
     if st.update_busy.swap(true, Ordering::SeqCst) {
         return;
@@ -152,7 +174,35 @@ async fn install_update<R: Runtime>(app: &AppHandle<R>, update: Update) {
     st.player().stop();
     st.save_config();
 
-    let result = update.download_and_install(|_, _| {}, || {}).await;
+    let mut downloaded: u64 = 0;
+    let mut last_percent = None;
+    let result = update
+        .download_and_install(
+            |chunk, total| {
+                downloaded += chunk as u64;
+                let percent = download_percent(downloaded, total);
+                if percent != last_percent {
+                    last_percent = percent;
+                    emit_progress(
+                        app,
+                        Progress {
+                            percent,
+                            installing: false,
+                        },
+                    );
+                }
+            },
+            || {
+                emit_progress(
+                    app,
+                    Progress {
+                        percent: Some(100),
+                        installing: true,
+                    },
+                )
+            },
+        )
+        .await;
     st.update_busy.store(false, Ordering::SeqCst);
     match result {
         Ok(()) => {
@@ -165,17 +215,31 @@ async fn install_update<R: Runtime>(app: &AppHandle<R>, update: Update) {
             if was_running {
                 crate::start_player(app);
             }
-            message(
-                app,
-                MessageDialogKind::Error,
-                "Update failed",
-                &format!(
-                    "{}\n\nYou can try again from the menu, or download it from GitHub.",
-                    describe_install_error(&err)
-                ),
-            );
+            let reason = describe_install_error(&err);
+            if app.get_webview_window(UPDATE_WINDOW).is_some() {
+                let _ = app.emit_to(UPDATE_WINDOW, "update-error", reason);
+            } else {
+                message(
+                    app,
+                    MessageDialogKind::Error,
+                    "Update failed",
+                    &format!(
+                        "{reason}\n\nYou can try again from the menu, or download it from GitHub."
+                    ),
+                );
+            }
         }
     }
+}
+
+fn emit_progress<R: Runtime>(app: &AppHandle<R>, progress: Progress) {
+    let _ = app.emit_to(UPDATE_WINDOW, "update-progress", progress);
+}
+
+/// Whole percent downloaded, or `None` when the size isn't known.
+fn download_percent(downloaded: u64, total: Option<u64>) -> Option<u8> {
+    let total = total.filter(|t| *t > 0)?;
+    Some((downloaded.min(total) * 100 / total) as u8)
 }
 
 /// Plain-language reason for a failed install. Every verification failure
@@ -188,7 +252,7 @@ fn describe_install_error(err: &tauri_plugin_updater::Error) -> String {
         | E::SignatureUtf8(_)
         | E::SignedVersionMismatch { .. }
         | E::MissingSignedVersion => {
-            format!("The download couldn't be verified as a genuine Lyrion Minim release, so it wasn't installed. ({err})")
+            "The download couldn't be verified as a genuine Lyrion Minim release, so it wasn't installed.".into()
         }
         E::AuthenticationFailed => "The admin password prompt was cancelled.".into(),
         _ => err.to_string(),
@@ -209,32 +273,20 @@ fn message<R: Runtime>(app: &AppHandle<R>, kind: MessageDialogKind, title: &str,
         .show(|_| {});
 }
 
-/// Cut release notes to `max` characters at a line or word boundary.
-fn truncate(text: &str, max: usize) -> String {
-    if text.chars().count() <= max {
-        return text.to_string();
-    }
-    let cut: String = text.chars().take(max).collect();
-    let end = cut
-        .rfind('\n')
-        .or_else(|| cut.rfind(' '))
-        .unwrap_or(cut.len());
-    format!("{}…", cut[..end].trim_end())
-}
-
 #[cfg(test)]
 mod tests {
-    use super::truncate;
+    use super::download_percent;
 
     #[test]
-    fn short_notes_are_unchanged() {
-        assert_eq!(truncate("Fixes", 10), "Fixes");
+    fn percent_needs_a_total() {
+        assert_eq!(download_percent(10, None), None);
+        assert_eq!(download_percent(10, Some(0)), None);
     }
 
     #[test]
-    fn long_notes_cut_at_a_boundary() {
-        assert_eq!(truncate("one two three four", 12), "one two…");
-        assert_eq!(truncate("line one\nline two", 12), "line one…");
-        assert_eq!(truncate("ééééé", 3), "ééé…");
+    fn percent_is_clamped() {
+        assert_eq!(download_percent(0, Some(200)), Some(0));
+        assert_eq!(download_percent(101, Some(200)), Some(50));
+        assert_eq!(download_percent(300, Some(200)), Some(100));
     }
 }
