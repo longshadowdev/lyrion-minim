@@ -1,6 +1,6 @@
 [package]
 name = "lyrion-minim"
-version = "0.3.1"
+version = "0.3.2"
 description = "A minimal menu bar client for Lyrion Music Server"
 authors = ["longshadowdev"]
 license = "GPL-3.0-or-later"
@@ -30,6 +30,7 @@ thiserror = "2"
 gethostname = "1"
 tauri-plugin-updater = "2"
 tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
 
 [dev-dependencies]
 tempfile = "3"
