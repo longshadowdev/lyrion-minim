@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Connect to Lyrion Music Server</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="server.js" defer></script>
+  </head>
+  <body class="dialog">
+    <form id="form">
+      <p class="intro">Enter the address of your Lyrion Music Server:</p>
+      <div class="row">
+        <label class="grow">Host
+          <input id="host" name="host" required autofocus autocomplete="off"
+                 autocapitalize="off" spellcheck="false" placeholder="192.168.1.10 or lms.local" />
+        </label>
+        <label>Port
+          <input id="port" name="port" type="number" min="1" max="65535" value="9000" required />
+        </label>
+      </div>
+      <p id="error" class="error" role="alert"></p>
+      <div class="buttons">
+        <button type="button" id="cancel">Cancel</button>
+        <button type="submit" id="connect" class="default">Connect</button>
+      </div>
+    </form>
+  </body>
+</html>
