@@ -118,7 +118,8 @@ ImageMagick and the Tauri CLI. It writes:
 
 ### Releasing
 
-Bump `version` in `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, then push to
+Bump `version` in `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml` (and run any
+cargo command so `Cargo.lock` follows), write `RELEASE_NOTES.md`, then push to
 the `release` branch. CI builds all platforms into a draft GitHub release, along with
 signed update bundles and the `latest.json` update manifest. Publish the draft to send it
 to installed apps. Every pull request also produces test builds under the workflow run's
