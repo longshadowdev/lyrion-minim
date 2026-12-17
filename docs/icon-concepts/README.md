@@ -1,5 +1,14 @@
 # Icon concepts
 
+## Round 4: softening the flag
+
+![Round 4](round-4/sheet.png)
+
+Concept 4 (current favourite) and round 3's concept 2 for comparison, then four softer flags for concept 2:
+**2a** outline, **2b** smaller and rounder, **2c** open flag (the stem is its back edge), **2d** waving pennant.
+
+Files: [`round-4/`](round-4/)
+
 ## Round 3
 
 ![Round 3](round-3/sheet.png)

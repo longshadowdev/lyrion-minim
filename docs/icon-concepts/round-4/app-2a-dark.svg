@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#f0d77f"/><stop offset="1" stop-color="#c9a43f"/></linearGradient></defs>
+  
+    <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+    <g transform="translate(212 226) scale(6)" opacity="0.25"><g fill="#000"><g transform="translate(4 0)"><path fill-rule="evenodd" d="M 45.79 73.31 A 14 10 -24 1 0 20.21 84.69 A 14 10 -24 1 0 45.79 73.31 Z M 39.84 73.66 A 8.68 4.6000000000000005 -38 1 0 26.16 84.34 A 8.68 4.6000000000000005 -38 1 0 39.84 73.66 Z"/><path d="M 40.22 76.34 L 40.22 14 Q 40.22 12 42.22 12
+    L 44.42 12 Q 46.42 12 46.42 14 L 46.42 76.34 Z"/><path d="M 55.92 17 L 55.92 55 L 83.92 36 Z" fill="none" stroke="#000" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g></g></g>
+    <g transform="translate(212 212) scale(6)"><g fill="#1f1f21"><g transform="translate(4 0)"><path fill-rule="evenodd" d="M 45.79 73.31 A 14 10 -24 1 0 20.21 84.69 A 14 10 -24 1 0 45.79 73.31 Z M 39.84 73.66 A 8.68 4.6000000000000005 -38 1 0 26.16 84.34 A 8.68 4.6000000000000005 -38 1 0 39.84 73.66 Z"/><path d="M 40.22 76.34 L 40.22 14 Q 40.22 12 42.22 12
+    L 44.42 12 Q 46.42 12 46.42 14 L 46.42 76.34 Z"/><path d="M 55.92 17 L 55.92 55 L 83.92 36 Z" fill="none" stroke="#1f1f21" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g></g></g>
+  <rect x="100.5" y="100.5" width="823" height="823" rx="185" fill="none" stroke="#000000" stroke-opacity="0.3"/>
+</svg>
