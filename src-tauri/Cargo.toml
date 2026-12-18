@@ -1,6 +1,6 @@
 [package]
 name = "lyrion-minim"
-version = "0.3.2"
+version = "0.3.3"
 description = "A minimal menu bar client for Lyrion Music Server"
 authors = ["longshadowdev"]
 license = "GPL-3.0-or-later"
@@ -18,7 +18,6 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 tauri = { version = "2", features = ["tray-icon", "macos-private-api"] }
 tauri-plugin-shell = "2"
-tauri-plugin-positioner = { version = "2", features = ["tray-icon"] }
 tauri-plugin-single-instance = "2"
 tauri-plugin-autostart = "2"
 tauri-plugin-log = "2"

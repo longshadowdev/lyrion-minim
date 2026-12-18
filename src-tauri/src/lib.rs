@@ -32,6 +32,8 @@ pub struct AppState {
     scanning: AtomicBool,
     player: Player,
     blur_hidden_at: Mutex<Option<Instant>>,
+    /// Where the tray icon is, from the last tray event (physical pixels).
+    tray_rect: Mutex<Option<window::Rect>>,
     update: Mutex<Option<tauri_plugin_updater::Update>>,
     update_status: Mutex<updater::Status>,
     /// A check or install is in progress.
@@ -331,7 +333,6 @@ pub fn run() {
                 .build(),
         )
         .plugin(tauri_plugin_shell::init())
-        .plugin(tauri_plugin_positioner::init())
         .plugin(tauri_plugin_autostart::Builder::new().build())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
@@ -356,6 +357,7 @@ pub fn run() {
                 scanning: AtomicBool::new(false),
                 player: Player::default(),
                 blur_hidden_at: Mutex::default(),
+                tray_rect: Mutex::default(),
                 update: Mutex::default(),
                 update_status: Mutex::default(),
                 update_busy: AtomicBool::new(false),

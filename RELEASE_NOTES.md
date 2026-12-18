@@ -1,2 +1,1 @@
-- **New update window**: release notes are left-aligned and easier to read, with a progress bar while the update downloads. You'll see it from the next update onwards.
-- **About window** with links to the project on GitHub, this version's release notes and issue reporting.
+- **Fixed:** the player window could run off the right edge of the screen, for example in Landscape with the menu bar icon near the right. It now always stays on screen with a small margin. Thanks to Kev on the Lyrion forums for the report.
